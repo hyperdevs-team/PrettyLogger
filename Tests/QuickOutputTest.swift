@@ -58,16 +58,21 @@ class QuickOutputTest: XCTestCase {
         XCTAssertEqual(receivedOutputs[0].level, .info)
         XCTAssertEqual(receivedOutputs[0].message, "Test message 1")
         XCTAssertEqual(receivedOutputs[0].file, "QuickOutputTest.swift")
+        XCTAssertNil(receivedOutputs[0].category)
+        XCTAssertFalse(receivedOutputs[0].formatted.contains("[Testing]"))
 
         // Check second output (with category)
         XCTAssertEqual(receivedOutputs[1].level, .error)
         XCTAssertEqual(receivedOutputs[1].message, "Test error message")
         XCTAssertEqual(receivedOutputs[1].file, "QuickOutputTest.swift")
+        XCTAssertEqual(receivedOutputs[1].category, "Testing")
+        XCTAssertTrue(receivedOutputs[1].formatted.contains("[Testing] Test error message"))
 
         // Check third output (with category and privacy)
         XCTAssertEqual(receivedOutputs[2].level, .debug)
         XCTAssertEqual(receivedOutputs[2].message, "Test debug message")
         XCTAssertEqual(receivedOutputs[2].file, "QuickOutputTest.swift")
+        XCTAssertEqual(receivedOutputs[2].category, "Debug")
     }
 
     func testLegacyOutputStreamStillWorks() {

@@ -103,11 +103,13 @@ var cancellables = Set<AnyCancellable>()
 
 PrettyLogger.shared.output
     .sink { logOutput in
-        print("Received log: \(logOutput.level) - \(logOutput.message)")
+        print("Received log: \(logOutput.level) - \(logOutput.category ?? "default") - \(logOutput.message)")
         // Send to analytics, crash reporting, etc.
     }
     .store(in: &cancellables)
 ```
+
+Each output carries the log `category` (`nil` when none was given), and its `formatted` string includes it before the message, e.g. `12:34:56.789 ◉ 🔍 [Network] Request started [File.swift:L42]`.
 
 ### Viewing Logs in System Tools
 

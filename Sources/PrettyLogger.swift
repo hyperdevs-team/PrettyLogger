@@ -28,7 +28,7 @@ public class PrettyLogger {
         }
 
         logWithPrivacy(
-            logger: createLogger(for: category),
+            category: category,
             level: .fault,
             prettyLoggerLevel: .fatal,
             message: message,
@@ -49,7 +49,7 @@ public class PrettyLogger {
         }
 
         logWithPrivacy(
-            logger: createLogger(for: category),
+            category: category,
             level: .error,
             prettyLoggerLevel: .error,
             message: message,
@@ -70,7 +70,7 @@ public class PrettyLogger {
         }
 
         logWithPrivacy(
-            logger: createLogger(for: category),
+            category: category,
             level: .error,
             prettyLoggerLevel: .warn,
             message: message,
@@ -91,7 +91,7 @@ public class PrettyLogger {
         }
 
         logWithPrivacy(
-            logger: createLogger(for: category),
+            category: category,
             level: .info,
             prettyLoggerLevel: .info,
             message: message,
@@ -112,7 +112,7 @@ public class PrettyLogger {
         }
 
         logWithPrivacy(
-            logger: createLogger(for: category),
+            category: category,
             level: .debug,
             prettyLoggerLevel: .debug,
             message: message,
@@ -133,7 +133,7 @@ public class PrettyLogger {
         }
 
         logWithPrivacy(
-            logger: createLogger(for: category),
+            category: category,
             level: .default,
             prettyLoggerLevel: .trace,
             message: message,
@@ -228,9 +228,10 @@ public class PrettyLogger {
     }
 
     private func logWithPrivacy(
-        logger: Logger, level: OSLogType, prettyLoggerLevel: PrettyLoggerLevel, message: String,
+        category: String?, level: OSLogType, prettyLoggerLevel: PrettyLoggerLevel, message: String,
         privacy: PrettyLoggerPrivacy, file: String, line: Int, column: Int, function: String
     ) {
+        let logger = createLogger(for: category)
         switch privacy {
         case .auto:
             logger.log(level: level, "\(message)")
@@ -243,6 +244,7 @@ public class PrettyLogger {
         sendOutput(
             prettyLoggerLevel,
             message: message,
+            category: category,
             file: file,
             line: line,
             column: column,
@@ -251,12 +253,13 @@ public class PrettyLogger {
     }
 
     private func sendOutput(
-        _ logLevel: PrettyLoggerLevel, message: String, file: String, line: Int, column: Int,
-        function: String, date: Date = Date()
+        _ logLevel: PrettyLoggerLevel, message: String, category: String?, file: String, line: Int,
+        column: Int, function: String, date: Date = Date()
     ) {
         let stringToPrint = stringForCurrentStyle(
             logLevel: logLevel,
             message: message,
+            category: category,
             terminator: terminator,
             file: file,
             line: line,
@@ -269,6 +272,7 @@ public class PrettyLogger {
             PrettyLoggerOutput(
                 level: logLevel,
                 message: message,
+                category: category,
                 file: (file as NSString).lastPathComponent,
                 line: line,
                 column: column,
@@ -294,6 +298,7 @@ public class PrettyLogger {
         let output = PrettyLoggerOutput(
             level: logLevel,
             message: message,
+            category: nil,
             file: (file as NSString).lastPathComponent,
             line: line,
             column: column,
@@ -315,13 +320,14 @@ public class PrettyLogger {
     }
 
     private func stringForCurrentStyle(
-        logLevel: PrettyLoggerLevel, message: String, terminator: String, file: String, line: Int,
-        column: Int, function: String, date: Date
+        logLevel: PrettyLoggerLevel, message: String, category: String? = nil, terminator: String,
+        file: String, line: Int, column: Int, function: String, date: Date
     ) -> String {
         let level = "\(logLevel.label)"
 
         let stringDate = "\(mFormatter.string(from: date))"
         let stringLocation = "[\((file as NSString).lastPathComponent):L\(line)]"
-        return "\(stringDate) ◉ \(level) \(message) \(stringLocation)"
+        let stringCategory = category.map { "[\($0)] " } ?? ""
+        return "\(stringDate) ◉ \(level) \(stringCategory)\(message) \(stringLocation)"
     }
 }
